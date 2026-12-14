@@ -1,0 +1,23 @@
+name: copy-apk-asset
+
+on:
+  push:
+    paths:
+      - ".github/workflows/copy-apk-asset.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy app-release.apk to vedant-kumar-troveo.apk on release apk-build-1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk-build-1 --repo "$GITHUB_REPOSITORY" --pattern app-release.apk --dir dl
+          cp dl/app-release.apk vedant-kumar-troveo.apk
+          gh release upload apk-build-1 vedant-kumar-troveo.apk --repo "$GITHUB_REPOSITORY" --clobber
+          ls -l vedant-kumar-troveo.apk
